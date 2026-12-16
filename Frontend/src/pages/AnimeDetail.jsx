@@ -1,34 +1,33 @@
 import React, { useEffect, useState } from 'react';
-import {useNavigate, useParams} from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import api from '../lib/axios.js';
 import toast from 'react-hot-toast';
-import {Link} from 'react-router';
-import { LoaderIcon, ArrowLeftIcon, Trash2Icon, Star } from "lucide-react";
+import Navbar from '../components/Navbar.jsx';
+import { ArrowLeftIcon, LoaderIcon, Star, Trash2Icon } from "lucide-react";
 
 const AnimeDetail = () => {
-
-  const [anime,setAnime] = useState(null);
-  const [saving,setSaving] = useState(false);
-  const [loading,setLoading] = useState(true);
+  const [anime, setAnime] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const {id} = useParams();
+  const { id } = useParams();
 
-  useEffect(()=>{
-    const fetchAnime = async ()=>{
+  useEffect(() => {
+    const fetchAnime = async () => {
       try {
         const res = await api.get(`Anime-list/${id}`);
         setAnime(res.data);
-      } catch (error) {
+      } catch {
         toast.error("Error in fetching anime");
-      } finally{
+      } finally {
         setLoading(false);
       }
     }
     fetchAnime();
-  },[id]);
+  }, [id]);
 
-  const handleDelete = async ()=>{
-    if(!window.confirm("Are you sure you want to remove this anime from your list?")) return;
+  const handleDelete = async () => {
+    if (!window.confirm("Are you sure you want to remove this anime from your list?")) return;
     try {
       await api.delete(`/Anime-list/${id}`);
       toast.success("Anime removed successfully");
@@ -39,70 +38,80 @@ const AnimeDetail = () => {
     }
   };
 
-  const handleSave = async ()=>{
+  const handleSave = async () => {
     try {
       setSaving(true);
-      await api.put(`/Anime-list/${id}`,anime);
+      await api.put(`/Anime-list/${id}`, anime);
       toast.success("Rating updated successfully");
       navigate("/");
     } catch (error) {
       toast.error("Cannot update the rating");
       console.log(error);
-    }finally{
+    } finally {
       setSaving(false);
     }
   };
 
-  if(loading){
-    return(
-      <div className='min-h-screen bg-base-200 flex items-center justify-center'>
-        <LoaderIcon className='animate-spin size-10'/>
+  if (loading) {
+    return (
+      <div className='site-shell'>
+        <Navbar />
+        <main className='page'>
+          <div className='loading-state' role='status'>
+            <LoaderIcon className='animate-spin size-8 text-[var(--action)]' aria-hidden='true' />
+            <span>Loading anime…</span>
+          </div>
+        </main>
       </div>
     )
   }
 
   return (
-    <div className='min-h-screen bg-base-200'>
-      <div className='container mx-auto px-4 py-8 max-w-2xl'>
-        <div className='flex items-center justify-between mb-6'>
-          <Link to={"/"} className='btn btn-ghost'>
-            <ArrowLeftIcon className='h-5 w-5'/>
+    <div className='site-shell'>
+      <Navbar />
+      <main className='page max-w-[860px]'>
+        <div className='mb-7 flex flex-wrap items-center justify-between gap-3'>
+          <Link to="/" className='btn btn-quiet'>
+            <ArrowLeftIcon className='size-4' aria-hidden='true' />
             Back to your list
           </Link>
-          <button onClick={handleDelete} className='btn btn-error btn-outline'>
-            <Trash2Icon className='h-5 w-5'/>
+          <button type='button' onClick={handleDelete} className='btn btn-danger'>
+            <Trash2Icon className='size-4' aria-hidden='true' />
             Remove anime
           </button>
         </div>
-        <div className="card bg-base-100">
-          <div className="card-body">
-            <div className='form-control mb-4'>
-              <figure>
-                <img src={anime.img} alt = {anime.title} className='w-full h-60 object-cover align-top'/>
-              </figure>
-              <label className='label'>
-                <span className='label-text font-bold text-4xl mt-3'>{anime.title}</span>
+
+        <article className='detail-card'>
+          <img src={anime.img} alt={anime.title} className='detail-image' />
+          <div className='detail-body'>
+            <h1 className='detail-title'>{anime.title}</h1>
+            <p className='detail-synopsis'>{anime.synopsis}</p>
+
+            <div className='mb-6'>
+              <label className='field-label' htmlFor='anime-rating'>
+                <span className='inline-flex items-center gap-2'>
+                  Rating
+                  <Star className='size-4 text-[var(--action)]' aria-hidden='true' />
+                </span>
               </label>
+              <input
+                id='anime-rating'
+                type='number'
+                className='rating-input max-w-[180px]'
+                value={anime.rating}
+                placeholder='rating'
+                onChange={(e) => setAnime({ ...anime, rating: e.target.value })}
+              />
             </div>
-            <div className="form-control mb-4">
-                <label className="label">
-                  <span className="label-text text-slate-400 text-sm">{anime.synopsis}</span>
-                </label>
-            </div>
-            <div className='form-control mb-4'>
-              <label className='label'>
-                <span className='flex gap-4 font-bold'>Rating <Star/></span>
-              </label>
-              <input type='Number' className='input input-bordered' value={anime.rating} placeholder='rating' onChange={(e)=> setAnime({...anime, rating: e.target.value})}/>
-            </div>
-            <div className="card-actions justify-end">
-              <button className='btn btn-primary' disabled={saving} onClick={handleSave}>
-                {saving ? "saving..." : "save changes"}
+
+            <div className='flex justify-end'>
+              <button type='button' className='btn btn-primary' disabled={saving} onClick={handleSave}>
+                {saving ? "Saving…" : "Save changes"}
               </button>
             </div>
           </div>
-        </div>
-      </div>
+        </article>
+      </main>
     </div>
   )
 }

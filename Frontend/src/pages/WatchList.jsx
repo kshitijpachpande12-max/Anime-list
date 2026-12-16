@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { LoaderIcon } from 'lucide-react';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
 import Animenotfound from '../components/Animenotfound';
@@ -29,25 +28,33 @@ const Watchlist = () => {
     fetchWatchlist();
   }, []);
 
-  if (loading) {
-    return (
-      <div className='min-h-screen bg-base-200 flex items-center justify-center'>
-        <LoaderIcon className='animate-spin size-10' />
-      </div>
-    );
-  }
-
   return (
-    <div className='bg-base-200 min-h-screen'>
+    <div className='site-shell'>
       <Navbar />
+      <main className='page'>
+        <div className='page-head'>
+          <div>
+            <p className='page-kicker'>Up next</p>
+            <h1 className='page-title'>Watchlist</h1>
+          </div>
+          <p className='page-note'>Titles you want to watch. Move one to your list when you are ready to rate it.</p>
+        </div>
 
-      {result.length === 0 && <Animenotfound />}
-
-      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-        {result.map((anime) => (
-          <WatchResult anime={anime}/>
-        ))}
-      </div>
+        {loading && (
+          <div className='loading-state' role='status'>
+            <span className='spinner' aria-hidden='true' />
+            <span>Loading your watchlist…</span>
+          </div>
+        )}
+        {!loading && result.length === 0 && <Animenotfound />}
+        {!loading && result.length > 0 && (
+          <div className='anime-grid'>
+            {result.map((anime) => (
+              <WatchResult key={anime._id} anime={anime} />
+            ))}
+          </div>
+        )}
+      </main>
     </div>
   );
 };

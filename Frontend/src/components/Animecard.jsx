@@ -1,42 +1,50 @@
 import React from 'react';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
-import {Link} from 'react-router';
-import {Star , Trash2Icon} from 'lucide-react';
+import { Link } from 'react-router';
+import { Star, Trash2Icon } from 'lucide-react';
 
-const Animecard = ({anime,setAnimes}) => {
-    const HandleDelete = async (e,id)=>{
+const Animecard = ({ anime, setAnimes }) => {
+    const HandleDelete = async (e, id) => {
         e.preventDefault();
-        if(!window.confirm("Are you sure you want to remove this anime from your list")) return;
-        try{
+        if (!window.confirm("Are you sure you want to remove this anime from your list")) return;
+        try {
             await api.delete(`Anime-list/${id}`);
             setAnimes((prev) => prev.filter((anime) => anime._id !== id));
             toast.success("Anime removed from the list");
-        }catch(error){
+        } catch (error) {
             toast.error("Failed to remove Anime");
             console.error(error);
         }
-        
     }
-  return (
-    <Link to={`/anime/${anime._id}`} className='card bg-base-100 hover:shadow-lg transition-all duration-200 border-t-4 border-solid border-[#26c568]'>
-        <figure>
-        <img src={anime.img} alt = {anime.title} className='w-full h-60 object-cover'/>
-        </figure>
-        <div className='card-body'>
-            <h3 className='card-title text-base-content'>{anime.title}</h3>
-            <span className='text-base-content/70 line-clamp-3'>{anime.synopsis}</span>
-            <div className='flex justify-between'><div className='flex gap-3 text-primary text-lg'><Star/> {anime.rating}</div>
-                <div>
-                    <button className='btn btn-ghost btn-xs text-error ' onClick={(e) => HandleDelete(e,anime._id)}>
-                        <Trash2Icon className='size-4'/>
-                    </button>
+
+    return (
+        <article className='anime-card'>
+            <Link to={`/anime/${anime._id}`} className='contents' aria-label={`Open ${anime.title}`}>
+                <div className='anime-media'>
+                    <img src={anime.img} alt={anime.title} className='aspect-[4/5]' />
                 </div>
+                <div className='anime-body'>
+                    <h3 className='anime-title'>{anime.title}</h3>
+                    <p className='anime-synopsis'>{anime.synopsis}</p>
+                </div>
+            </Link>
+            <div className='anime-meta px-[22px] pb-[22px]'>
+                <span className='rating'>
+                    <Star className='size-4' fill='currentColor' aria-hidden='true' />
+                    <span>{anime.rating}</span>
+                </span>
+                <button
+                    type='button'
+                    className='btn btn-danger'
+                    aria-label={`Remove ${anime.title} from your list`}
+                    onClick={(e) => HandleDelete(e, anime._id)}
+                >
+                    <Trash2Icon className='size-4' aria-hidden='true' />
+                </button>
             </div>
-        </div>
-            
-    </Link>
-  )
+        </article>
+    )
 }
 
 export default Animecard

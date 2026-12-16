@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
-import {Link, useNavigate} from 'react-router';
-import {PlusIcon} from 'lucide-react';
+import { PlusIcon } from 'lucide-react';
 
-const Animecard = ({anime}) => {
-    const [display,setDisplay] = useState(false);
-    const [rating,setRating] = useState();
+const WatchResult = ({ anime }) => {
+    const [display, setDisplay] = useState(false);
+    const [rating, setRating] = useState();
 
-    const navigate = useNavigate();
-
-    const handleAdd = async (id)=>{
+    const handleAdd = async (id) => {
         try {
-            if(!window.confirm("Do you want to add this anime to your list")) return
-            await api.post("/Anime-list",{
+            if (!window.confirm("Do you want to add this anime to your list")) return
+            await api.post("/Anime-list", {
                 title: anime.title,
                 synopsis: anime.synopsis,
                 img: anime.img,
@@ -27,26 +24,37 @@ const Animecard = ({anime}) => {
         }
     }
 
-  return (
-    <div className='card bg-base-100 hover:shadow-lg transition-all duration-200 border-t-4 border-solid border-[#26c568]'>
-        <figure>
-        <img src={anime.img} alt = {anime.title} className='w-full h-60 object-cover'/>
-        </figure>
-        <div className='card-body'>
-            <h3 className='card-title text-base-content'>{anime.title}</h3>
-            <span className='text-base-content/70 line-clamp-3'>{anime.synopsis}</span>
-        </div>
-        <button className='btn btn-ghost' onClick={()=>{setDisplay(true)}}>
-            <PlusIcon/>
-            Add to the list
-        </button>
-        {display && (<div className='flex justify-center flex-row bg-base-100 mt-6'>
-            <input type = "Number" className='input input-bordered' min={0} max={10} value={rating} onChange={(e)=> setRating(e.target.value)}/>
-            <button className='btn btn-ghost mx-6 text-2xl' onClick={()=>handleAdd(anime._id)}>Rate</button>
+    return (
+        <article className='anime-card'>
+            <div className='anime-media'>
+                <img src={anime.img} alt={anime.title} className='aspect-[4/5]' />
             </div>
-            )}
-    </div>
-  )
+            <div className='anime-body'>
+                <h3 className='anime-title'>{anime.title}</h3>
+                <p className='anime-synopsis'>{anime.synopsis}</p>
+            </div>
+            <div className='card-actions'>
+                <button type='button' className='btn btn-secondary' onClick={() => setDisplay(true)}>
+                    <PlusIcon className='size-4' aria-hidden='true' />
+                    Add to the list
+                </button>
+                {display && (
+                    <div className='rating-row'>
+                        <input
+                            type="number"
+                            className='rating-input'
+                            min={0}
+                            max={10}
+                            aria-label='Rating'
+                            value={rating}
+                            onChange={(e) => setRating(e.target.value)}
+                        />
+                        <button type='button' className='btn btn-primary' onClick={() => handleAdd(anime._id)}>Rate</button>
+                    </div>
+                )}
+            </div>
+        </article>
+    )
 }
 
-export default Animecard
+export default WatchResult

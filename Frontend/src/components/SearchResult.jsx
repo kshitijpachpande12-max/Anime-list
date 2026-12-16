@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
-import {Link, useNavigate} from 'react-router';
-import {PlusIcon, Sparkle} from 'lucide-react';
+import { useNavigate } from 'react-router';
+import { PlusIcon, Sparkles } from 'lucide-react';
 
-const Animecard = ({anime}) => {
-    const [display,setDisplay] = useState(false);
-    const [rating,setRating] = useState();
+const SearchResult = ({ anime }) => {
+    const [display, setDisplay] = useState(false);
+    const [rating, setRating] = useState();
 
     const navigate = useNavigate();
+    const title = anime.attributes.titles?.en || anime.attributes.canonicalTitle;
 
-    const handleAdd = async ()=>{
+    const handleAdd = async () => {
         try {
-            await api.post("/Anime-list",{
-                title: anime.attributes.titles?.en || anime.attributes.canonicalTitle,
+            await api.post("/Anime-list", {
+                title,
                 synopsis: anime.attributes.synopsis,
                 img: anime.attributes.posterImage.medium,
                 rating: rating
@@ -26,10 +27,10 @@ const Animecard = ({anime}) => {
         }
     }
 
-    const handleWatchlist = async ()=>{
+    const handleWatchlist = async () => {
         try {
-            await api.post("/Anime-list/watchlist",{
-                title: anime.attributes.titles?.en || anime.attributes.canonicalTitle,
+            await api.post("/Anime-list/watchlist", {
+                title,
                 synopsis: anime.attributes.synopsis,
                 img: anime.attributes.posterImage.medium,
                 rating: rating
@@ -41,32 +42,41 @@ const Animecard = ({anime}) => {
         }
     }
 
-  return (
-    <div className='card bg-base-100 hover:shadow-lg transition-all duration-200 border-t-4 border-solid border-[#26c568]'>
-        <figure>
-        <img src={anime.attributes.posterImage.medium} alt = {anime.attributes.titles?.en ||
-anime.attributes.canonicalTitle} className='w-full h-60 object-cover'/>
-        </figure>
-        <div className='card-body'>
-            <h3 className='card-title text-base-content'>{anime.attributes.titles?.en ||
-anime.attributes.canonicalTitle}</h3>
-            <span className='text-base-content/70 line-clamp-3'>{anime.attributes.synopsis}</span>
-        </div>
-        <button className='btn btn-ghost' onClick={()=>{setDisplay(true)}}>
-            <PlusIcon/>
-            Add to the list
-        </button>
-        {display && (<div className='flex justify-center flex-row bg-base-100 mt-6'>
-            <input type = "Number" className='input input-bordered 0' min={0} max={10} value={rating} onChange={(e)=> setRating(e.target.value)}/>
-            <button className='btn btn-ghost mx-6 text-2xl' onClick={handleAdd}>Rate</button>
+    return (
+        <article className='anime-card'>
+            <div className='anime-media'>
+                <img src={anime.attributes.posterImage.medium} alt={title} className='aspect-[4/5]' />
             </div>
-            )}
-        <button className='btn btn-ghost mx-6'  onClick={handleWatchlist}>
-            <Sparkle/>
-            Add to watchlist
-        </button>
-    </div>
-  )
+            <div className='anime-body'>
+                <h3 className='anime-title'>{title}</h3>
+                <p className='anime-synopsis'>{anime.attributes.synopsis}</p>
+            </div>
+            <div className='card-actions'>
+                <button type='button' className='btn btn-secondary' onClick={() => setDisplay(true)}>
+                    <PlusIcon className='size-4' aria-hidden='true' />
+                    Add to the list
+                </button>
+                {display && (
+                    <div className='rating-row'>
+                        <input
+                            type="number"
+                            className='rating-input'
+                            min={0}
+                            max={10}
+                            aria-label='Rating'
+                            value={rating}
+                            onChange={(e) => setRating(e.target.value)}
+                        />
+                        <button type='button' className='btn btn-primary' onClick={handleAdd}>Rate</button>
+                    </div>
+                )}
+                <button type='button' className='btn btn-quiet' onClick={handleWatchlist}>
+                    <Sparkles className='size-4' aria-hidden='true' />
+                    Add to watchlist
+                </button>
+            </div>
+        </article>
+    )
 }
 
-export default Animecard
+export default SearchResult

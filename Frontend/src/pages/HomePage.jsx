@@ -6,39 +6,52 @@ import Animenotfound from '../components/Animenotfound.jsx';
 import Animecard from '../components/Animecard.jsx';
 
 const HomePage = () => {
-  const [loading,setLoading] = useState(true);
-  const [animes,setAnimes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [animes, setAnimes] = useState([]);
 
-  useEffect(()=>{
+  useEffect(() => {
     const fetch = async () => {
       try {
         const res = await api.get("/Anime-list");
         setAnimes(res.data);
-      } catch (error) {
+      } catch {
         console.log("error finding Animes");
         toast.error("Error in finding animes");
-      } finally{
+      } finally {
         setLoading(false);
       }
     };
     fetch();
-  },[])
+  }, [])
 
   return (
-    <div className='min-h-screen'>
-      <Navbar/>
+    <div className='site-shell'>
+      <Navbar />
 
-      <div className='mx-auto p-4 mt-6 max-w-7xl'>
-        {loading && <div className='text-center text-primary py-10 text-3xl font-bold'>Loading...</div>}
-        {animes.length === 0 && !loading && <Animenotfound/>}
-        {animes.length > 0 && (
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+      <main className='page'>
+        <div className='page-head'>
+          <div>
+            <p className='page-kicker'>Your collection</p>
+            <h1 className='page-title'>Anime List</h1>
+          </div>
+          <p className='page-note'>Keep your rated anime together, and use the watchlist for what you want to see next.</p>
+        </div>
+
+        {loading && (
+          <div className='loading-state' role='status'>
+            <span className='spinner' aria-hidden='true' />
+            <span>Loading your anime…</span>
+          </div>
+        )}
+        {!loading && animes.length === 0 && <Animenotfound />}
+        {!loading && animes.length > 0 && (
+          <div className='anime-grid'>
             {animes.map((anime) => (
-              <Animecard key={anime._id} anime={anime} setAnimes={setAnimes}/>
+              <Animecard key={anime._id} anime={anime} setAnimes={setAnimes} />
             ))}
           </div>
         )}
-      </div>
+      </main>
     </div>
   )
 }

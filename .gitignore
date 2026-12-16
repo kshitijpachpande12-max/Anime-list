@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 .env
+
+# Local skill installation and design tooling state
+.agents/
+.taste-skill/
