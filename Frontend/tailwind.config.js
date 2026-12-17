@@ -1,4 +1,4 @@
-import daisyui from 'daisyui';
+﻿import daisyui from 'daisyui';
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -7,7 +7,13 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+        body: ['"DM Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+      },
+    },
   },
   plugins: [daisyui],
   daisyui: {
@@ -15,28 +21,24 @@ export default {
     themes: [
       {
         anime: {
-          "primary": "#dafa9c",
-          "primary-content": "#0f0f0f",
-          "secondary": "#243018",
-          "secondary-content": "#f8f8f8",
-          "accent": "#dafa9c",
-          "accent-content": "#0f0f0f",
-          "neutral": "#f8f8f8",
-          "neutral-content": "#0f0f0f",
-          "base-100": "#0f0f0f",
-          "base-200": "#1a1a1a",
-          "base-300": "#2e2e2e",
-          "base-content": "#f8f8f8",
-          "info": "#7fb6d1",
-          "info-content": "#0f0f0f",
-          "success": "#dafa9c",
-          "success-content": "#0f0f0f",
-          "warning": "#e7b95f",
-          "warning-content": "#0f0f0f",
-          "error": "#ff9c8f",
-          "error-content": "#0f0f0f",
-          "--rounded-btn": "10px",
-          "--rounded-box": "16px",
+          "primary": "#d7b06a",
+          "primary-content": "#141210",
+          "secondary": "#2a2521",
+          "secondary-content": "#f3eee7",
+          "accent": "#d7b06a",
+          "accent-content": "#141210",
+          "neutral": "#f3eee7",
+          "neutral-content": "#141210",
+          "base-100": "#141210",
+          "base-200": "#1d1a17",
+          "base-300": "#3a342d",
+          "base-content": "#f3eee7",
+          "info": "#8fb7c9",
+          "success": "#9bc28a",
+          "warning": "#e3c16f",
+          "error": "#e07a6a",
+          "--rounded-btn": "6px",
+          "--rounded-box": "10px",
           "--border-btn": "1px",
         },
       },
