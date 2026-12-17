@@ -33,7 +33,7 @@ const Watchlist = () => {
           <div>
             <h1 className='page-title'>Watchlist</h1>
           </div>
-          <p className='page-note'>Titles you saved to watch. Rate one to move it into your collection.</p>
+          <p className='page-note'>Rate a title to move it into your collection.</p>
         </div>
 
         {loading && (
@@ -63,4 +63,5 @@ const Watchlist = () => {
 };
 
 export default Watchlist;
+
 

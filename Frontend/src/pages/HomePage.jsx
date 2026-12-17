@@ -94,10 +94,9 @@ const HomePage = () => {
       <main className='page'>
         <div className='page-head'>
           <div>
-            <p className='page-kicker'>Your collection</p>
             <h1 className='page-title'>The shelf</h1>
           </div>
-          <p className='page-note'>Titles you have rated. Pick a spine to see the cover, notes, and rating.</p>
+          <p className='page-note'>Select a spine to open a title.</p>
         </div>
 
         <div className='collection-bar' aria-label='Collection controls'>
@@ -154,7 +153,6 @@ const HomePage = () => {
         {!loading && filtered.length > 0 && view === 'shelf' && (
           <section className='shelf-wrap' aria-label='Shelf view'>
             <div className='shelf-rail-label'>
-              <span>Collection</span>
               <span>{filtered.length} {filtered.length === 1 ? 'spine' : 'spines'}</span>
             </div>
 
@@ -266,3 +264,4 @@ const HomePage = () => {
 };
 
 export default HomePage;
+

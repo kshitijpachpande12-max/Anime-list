@@ -40,7 +40,7 @@ const SearchAnime = () => {
           <div>
             <h1 className='page-title'>Find a title</h1>
           </div>
-          <p className='page-note'>Search Kitsu, then add a title to your collection with a rating or save it to the watchlist.</p>
+          <p className='page-note'>Search Kitsu. Rate a title to add it to your collection, or save it to your watchlist.</p>
         </div>
 
         <form className='search-bar' role='search' onSubmit={(e) => { e.preventDefault(); fetch(); }}>
@@ -72,8 +72,8 @@ const SearchAnime = () => {
           {!loading && !searched && (
             <div className='empty-state'>
               <span className='empty-mark' aria-hidden='true'>⌕</span>
-              <h2 className='empty-title'>Search the catalogue</h2>
-              <p className='empty-copy'>Type a title to find anime from Kitsu.</p>
+              <h2 className='empty-title'>Search by title</h2>
+              <p className='empty-copy'>Results come from Kitsu.</p>
             </div>
           )}
           {!loading && searched && result.length === 0 && (
@@ -98,4 +98,5 @@ const SearchAnime = () => {
 };
 
 export default SearchAnime;
+
 
