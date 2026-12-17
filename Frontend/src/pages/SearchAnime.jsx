@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
@@ -7,46 +7,30 @@ import Navbar from '../components/Navbar.jsx';
 import SearchResult from '../components/SearchResult.jsx';
 
 const SearchAnime = () => {
-  const [name, setName] = useState("");
+  const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState([]);
+  const [searched, setSearched] = useState(false);
 
-  const fetch = useCallback(async () => {
-    if (!name.trim()) {
+  const fetch = useCallback(async (term) => {
+    const q = (term ?? name).trim();
+    if (!q) {
       setResult([]);
+      setSearched(false);
       return;
     }
     try {
       setLoading(true);
-      const resposne = await api.get(`Anime-list/search/${encodeURIComponent(name)}`);
-      setResult(resposne.data);
+      setSearched(true);
+      const response = await api.get(`Anime-list/search/${encodeURIComponent(q)}`);
+      setResult(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
-      toast.error("Error in fetching anime");
+      toast.error('Search failed. Try again.');
       console.log(error);
     } finally {
       setLoading(false);
     }
   }, [name]);
-
-  useEffect(() => {
-    function Handle(e) {
-      if (e.target.tagName === "INPUT" && e.target.name !== "search") {
-        return;
-      }
-      e.preventDefault()
-      if (e.key === "Backspace") {
-        setName(prev => prev.slice(0, -1));
-      } else if (e.key === "Enter") {
-        fetch();
-      } else if (e.key.length === 1) {
-        setName(prev => prev + e.key);
-      }
-    };
-    document.addEventListener("keydown", Handle);
-    return () => {
-      document.removeEventListener("keydown", Handle);
-    };
-  }, [fetch])
 
   return (
     <div className='site-shell'>
@@ -54,43 +38,54 @@ const SearchAnime = () => {
       <main className='page'>
         <div className='page-head'>
           <div>
-            <p className='page-kicker'>Kitsu catalogue</p>
-            <h1 className='page-title'>Search Anime</h1>
+            <h1 className='page-title'>Find a title</h1>
           </div>
-          <p className='page-note'>Find a title, rate it, and add it to your list or watchlist.</p>
+          <p className='page-note'>Search Kitsu, then add a title to your collection with a rating or save it to the watchlist.</p>
         </div>
 
-        <form
-          className='search-bar'
-          onSubmit={(e) => {
-            e.preventDefault();
-            fetch();
-          }}
-        >
+        <form className='search-bar' role='search' onSubmit={(e) => { e.preventDefault(); fetch(); }}>
+          <label className='sr-only' htmlFor='anime-search'>Search anime</label>
           <input
-            className='search-input'
-            placeholder='Search anime by title'
+            id='anime-search'
+            type='search'
             name='search'
-            aria-label='Search anime by title'
+            placeholder='Search by title'
+            className='search-input'
+            aria-label='Search anime'
+            autoComplete='off'
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <button type='submit' className='btn btn-primary'>
+          <button type='submit' className='btn btn-primary' disabled={loading}>
             <Search className='size-[18px]' aria-hidden='true' />
             <span>{loading ? 'Searching…' : 'Search'}</span>
           </button>
         </form>
 
-        <div className='mt-10'>
+        <div style={{ marginTop: 28 }}>
           {loading && (
-            <div className='loading-state' role='status'>
+            <div className='loading-state' role='status' aria-live='polite'>
               <span className='spinner' aria-hidden='true' />
-              <span>Searching…</span>
+              <span>Searching the catalogue…</span>
             </div>
           )}
-          {!loading && result.length === 0 && <Animenotfound />}
+          {!loading && !searched && (
+            <div className='empty-state'>
+              <span className='empty-mark' aria-hidden='true'>⌕</span>
+              <h2 className='empty-title'>Search the catalogue</h2>
+              <p className='empty-copy'>Type a title to find anime from Kitsu.</p>
+            </div>
+          )}
+          {!loading && searched && result.length === 0 && (
+            <Animenotfound
+              title='No results'
+              copy={`Nothing matched “${name.trim()}”. Try a different title.`}
+              actionLabel='Clear search'
+              actionTo='/search'
+            />
+          )}
           {!loading && result.length > 0 && (
-            <div className='anime-grid'>
+            <div className='anime-grid' aria-label='Search results'>
               {result.map((anime) => (
                 <SearchResult key={anime.id} anime={anime} />
               ))}
@@ -99,7 +94,8 @@ const SearchAnime = () => {
         </div>
       </main>
     </div>
-  )
-}
+  );
+};
 
-export default SearchAnime
+export default SearchAnime;
+

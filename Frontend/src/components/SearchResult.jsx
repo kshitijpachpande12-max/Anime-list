@@ -1,82 +1,89 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router';
-import { PlusIcon, Sparkles } from 'lucide-react';
 
 const SearchResult = ({ anime }) => {
-    const [display, setDisplay] = useState(false);
-    const [rating, setRating] = useState();
+  const [display, setDisplay] = useState(false);
+  const [rating, setRating] = useState('');
+  const [busy, setBusy] = useState('');
 
-    const navigate = useNavigate();
-    const title = anime.attributes.titles?.en || anime.attributes.canonicalTitle;
+  const navigate = useNavigate();
+  const title = anime.attributes?.titles?.en || anime.attributes?.canonicalTitle || 'Untitled';
+  const synopsis = anime.attributes?.synopsis || 'No synopsis available.';
+  const img = anime.attributes?.posterImage?.medium || anime.attributes?.posterImage?.original || '';
 
-    const handleAdd = async () => {
-        try {
-            await api.post("/Anime-list", {
-                title,
-                synopsis: anime.attributes.synopsis,
-                img: anime.attributes.posterImage.medium,
-                rating: rating
-            })
-            toast.success("Added");
-            navigate("/");
-        } catch (error) {
-            toast.error("Error adding anime");
-            console.log(error);
-        }
+  const handleAdd = async () => {
+    const value = Number(rating);
+    if (rating === '' || Number.isNaN(value) || value < 0 || value > 10) {
+      toast.error('Enter a rating from 0 to 10.');
+      return;
     }
-
-    const handleWatchlist = async () => {
-        try {
-            await api.post("/Anime-list/watchlist", {
-                title,
-                synopsis: anime.attributes.synopsis,
-                img: anime.attributes.posterImage.medium,
-                rating: rating
-            })
-            toast.success("Added");
-        } catch (error) {
-            toast.error("Error adding anime");
-            console.log(error);
-        }
+    try {
+      setBusy('add');
+      await api.post('/Anime-list', { title, synopsis, img, rating: value });
+      toast.success('Added to your collection.');
+      navigate('/');
+    } catch (error) {
+      toast.error('Could not add this title.');
+      console.log(error);
+    } finally {
+      setBusy('');
     }
+  };
 
-    return (
-        <article className='anime-card'>
-            <div className='anime-media'>
-                <img src={anime.attributes.posterImage.medium} alt={title} className='aspect-[4/5]' />
-            </div>
-            <div className='anime-body'>
-                <h3 className='anime-title'>{title}</h3>
-                <p className='anime-synopsis'>{anime.attributes.synopsis}</p>
-            </div>
-            <div className='card-actions'>
-                <button type='button' className='btn btn-secondary' onClick={() => setDisplay(true)}>
-                    <PlusIcon className='size-4' aria-hidden='true' />
-                    Add to the list
-                </button>
-                {display && (
-                    <div className='rating-row'>
-                        <input
-                            type="number"
-                            className='rating-input'
-                            min={0}
-                            max={10}
-                            aria-label='Rating'
-                            value={rating}
-                            onChange={(e) => setRating(e.target.value)}
-                        />
-                        <button type='button' className='btn btn-primary' onClick={handleAdd}>Rate</button>
-                    </div>
-                )}
-                <button type='button' className='btn btn-quiet' onClick={handleWatchlist}>
-                    <Sparkles className='size-4' aria-hidden='true' />
-                    Add to watchlist
-                </button>
-            </div>
-        </article>
-    )
-}
+  const handleWatchlist = async () => {
+    try {
+      setBusy('watch');
+      await api.post('/Anime-list/watchlist', { title, synopsis, img });
+      toast.success('Saved to watchlist.');
+    } catch (error) {
+      toast.error('Could not save to watchlist.');
+      console.log(error);
+    } finally {
+      setBusy('');
+    }
+  };
 
-export default SearchResult
+  return (
+    <article className='anime-card'>
+      <div className='anime-media'>
+        {img ? <img src={img} alt={`Cover for ${title}`} loading='lazy' /> : null}
+      </div>
+      <div className='anime-body'>
+        <h3 className='anime-title'>{title}</h3>
+        <p className='anime-synopsis'>{synopsis}</p>
+      </div>
+      <div className='card-actions'>
+        {!display ? (
+          <button type='button' className='btn btn-secondary' onClick={() => setDisplay(true)}>
+            Add to collection
+          </button>
+        ) : (
+          <div className='rating-row'>
+            <input
+              type='number'
+              className='rating-input'
+              min={0}
+              max={10}
+              step='0.1'
+              inputMode='decimal'
+              aria-label={`Rating for ${title}`}
+              placeholder='Rating 0–10'
+              value={rating}
+              onChange={(e) => setRating(e.target.value)}
+            />
+            <button type='button' className='btn btn-primary' disabled={busy === 'add'} onClick={handleAdd}>
+              {busy === 'add' ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        )}
+        <button type='button' className='btn btn-ghost' disabled={busy === 'watch'} onClick={handleWatchlist}>
+          {busy === 'watch' ? 'Saving…' : 'Save to watchlist'}
+        </button>
+      </div>
+    </article>
+  );
+};
+
+export default SearchResult;
