@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
 import Animenotfound from '../components/Animenotfound';
@@ -9,22 +9,19 @@ const Watchlist = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState([]);
 
-  const fetchWatchlist = async () => {
-    try {
-      setLoading(true);
-
-      const res = await api.get('/Anime-list/watchlist');
-
-      setResult(res.data);
-    } catch (error) {
-      toast.error("Error in fetching anime");
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchWatchlist = async () => {
+      try {
+        setLoading(true);
+        const res = await api.get('/Anime-list/watchlist');
+        setResult(Array.isArray(res.data) ? res.data : []);
+      } catch (error) {
+        toast.error('Could not load your watchlist.');
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchWatchlist();
   }, []);
 
@@ -34,23 +31,29 @@ const Watchlist = () => {
       <main className='page'>
         <div className='page-head'>
           <div>
-            <p className='page-kicker'>Up next</p>
             <h1 className='page-title'>Watchlist</h1>
           </div>
-          <p className='page-note'>Titles you want to watch. Move one to your list when you are ready to rate it.</p>
+          <p className='page-note'>Titles you saved to watch. Rate one to move it into your collection.</p>
         </div>
 
         {loading && (
-          <div className='loading-state' role='status'>
+          <div className='loading-state' role='status' aria-live='polite'>
             <span className='spinner' aria-hidden='true' />
             <span>Loading your watchlist…</span>
           </div>
         )}
-        {!loading && result.length === 0 && <Animenotfound />}
+        {!loading && result.length === 0 && (
+          <Animenotfound
+            title='Your watchlist is empty'
+            copy='Save titles from search when you want to come back to them later.'
+            actionLabel='Search anime'
+            actionTo='/search'
+          />
+        )}
         {!loading && result.length > 0 && (
-          <div className='anime-grid'>
+          <div className='anime-grid' aria-label='Watchlist titles'>
             {result.map((anime) => (
-              <WatchResult key={anime._id} anime={anime} />
+              <WatchResult key={anime._id} anime={anime} setResult={setResult} />
             ))}
           </div>
         )}
@@ -60,3 +63,4 @@ const Watchlist = () => {
 };
 
 export default Watchlist;
+
