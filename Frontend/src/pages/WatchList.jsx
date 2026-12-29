@@ -4,10 +4,13 @@ import toast from 'react-hot-toast';
 import Animenotfound from '../components/Animenotfound';
 import Navbar from '../components/Navbar.jsx';
 import WatchResult from '../components/WatchResult.jsx';
+import { CardsSkeleton } from '../components/Skeleton.jsx';
+import { useCounter } from '../lib/motion.js';
 
 const Watchlist = () => {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [result, setResult] = useState([]);
+  const displayCount = useCounter(result.length);
 
   useEffect(() => {
     const fetchWatchlist = async () => {
@@ -31,17 +34,22 @@ const Watchlist = () => {
       <main className='page'>
         <div className='page-head'>
           <div>
+            <p className='page-kicker'>FOR LATER · ISSUE 01</p>
             <h1 className='page-title'>Watchlist</h1>
           </div>
-          <p className='page-note'>Rate a title to move it into your collection.</p>
+          <p className='page-note'>Rate a title to move it into your collection. Hold a remove button to delete, or click it to confirm.</p>
         </div>
 
-        {loading && (
-          <div className='loading-state' role='status' aria-live='polite'>
-            <span className='spinner' aria-hidden='true' />
-            <span>Loading your watchlist…</span>
+        {!loading && result.length > 0 && (
+          <div className='collection-bar'>
+            <div className='collection-meta'>
+              <span className='meta-count'>{Math.round(displayCount)}</span>
+              <span className='meta-label'>{result.length === 1 ? 'title' : 'titles'} saved for later</span>
+            </div>
           </div>
         )}
+
+        {loading && <CardsSkeleton count={4} />}
         {!loading && result.length === 0 && (
           <Animenotfound
             title='Your watchlist is empty'
@@ -51,7 +59,7 @@ const Watchlist = () => {
           />
         )}
         {!loading && result.length > 0 && (
-          <div className='anime-grid' aria-label='Watchlist titles'>
+          <div className='anime-grid' key='watchlist-content' aria-label='Watchlist titles'>
             {result.map((anime) => (
               <WatchResult key={anime._id} anime={anime} setResult={setResult} />
             ))}
@@ -63,5 +71,3 @@ const Watchlist = () => {
 };
 
 export default Watchlist;
-
-

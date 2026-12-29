@@ -1,50 +1,67 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Link } from 'react-router';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
-import { Link } from 'react-router';
-import { Star, Trash2Icon } from 'lucide-react';
+import { ArrowRight, Star } from 'lucide-react';
+import ActionButton from './ActionButton.jsx';
+import HoldButton from './HoldButton.jsx';
+import { showUndoToast } from './UndoToast.jsx';
+import { useSpotlight } from '../lib/motion.js';
 
 const Animecard = ({ anime, setAnimes }) => {
-    const HandleDelete = async (e, id) => {
-        e.preventDefault();
-        if (!window.confirm("Are you sure you want to remove this anime from your list")) return;
-        try {
-            await api.delete(`Anime-list/${id}`);
-            setAnimes((prev) => prev.filter((anime) => anime._id !== id));
-            toast.success("Anime removed from the list");
-        } catch (error) {
-            toast.error("Failed to remove Anime");
-            console.error(error);
-        }
+  const [confirming, setConfirming] = useState(false);
+  const spot = useSpotlight();
+
+  const handleDelete = async () => {
+    try {
+      await api.delete(`Anime-list/${anime._id}`);
+      setAnimes((prev) => prev.filter((item) => item._id !== anime._id));
+      showUndoToast(`Removed “${anime.title}”.`, async () => {
+        await api.post('/Anime-list', {
+          title: anime.title,
+          synopsis: anime.synopsis,
+          img: anime.img,
+          rating: anime.rating,
+        });
+        const res = await api.get('/Anime-list');
+        if (Array.isArray(res.data)) setAnimes(res.data);
+      });
+    } catch (error) {
+      toast.error('Failed to remove Anime');
+      console.error(error);
     }
+  };
 
-    return (
-        <article className='anime-card'>
-            <Link to={`/anime/${anime._id}`} className='contents' aria-label={`Open ${anime.title}`}>
-                <div className='anime-media'>
-                    <img src={anime.img} alt={anime.title} className='aspect-[4/5]' />
-                </div>
-                <div className='anime-body'>
-                    <h3 className='anime-title'>{anime.title}</h3>
-                    <p className='anime-synopsis'>{anime.synopsis}</p>
-                </div>
-            </Link>
-            <div className='anime-meta px-[22px] pb-[22px]'>
-                <span className='rating'>
-                    <Star className='size-4' fill='currentColor' aria-hidden='true' />
-                    <span>{anime.rating}</span>
-                </span>
-                <button
-                    type='button'
-                    className='btn btn-danger'
-                    aria-label={`Remove ${anime.title} from your list`}
-                    onClick={(e) => HandleDelete(e, anime._id)}
-                >
-                    <Trash2Icon className='size-4' aria-hidden='true' />
-                </button>
-            </div>
-        </article>
-    )
-}
+  return (
+    <article className='anime-card' {...spot}>
+      <Link to={`/anime/${anime._id}`} className='contents' aria-label={`Open ${anime.title}`}>
+        <div className='anime-media'>
+          <img src={anime.img} alt={anime.title} className='aspect-[4/5]' />
+        </div>
+        <div className='anime-body'>
+          <h3 className='anime-title'>{anime.title}</h3>
+          <p className='anime-synopsis is-clamped'>{anime.synopsis}</p>
+        </div>
+      </Link>
+      <div className='anime-meta px-[18px] pb-[18px]'>
+        <span className='rating'>
+          <Star className='size-4' fill='currentColor' aria-hidden='true' />
+          <span>{anime.rating ?? '—'}</span>
+        </span>
+        <ActionButton as='link' to={`/anime/${anime._id}`} variant='secondary' className='btn-small'>
+          Open <ArrowRight className='size-3.5' aria-hidden='true' />
+        </ActionButton>
+        {confirming ? (
+          <>
+            <button type='button' className='btn btn-danger btn-small' onClick={handleDelete}>Confirm</button>
+            <button type='button' className='btn btn-ghost btn-small' onClick={() => setConfirming(false)}>Cancel</button>
+          </>
+        ) : (
+          <HoldButton onHold={handleDelete} onRequestConfirm={() => setConfirming(true)} label='Remove' className='btn-small' />
+        )}
+      </div>
+    </article>
+  );
+};
 
-export default Animecard
+export default Animecard;
